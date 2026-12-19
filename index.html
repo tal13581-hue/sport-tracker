@@ -138,6 +138,34 @@
   .stretch-breaths{font-size:13px;color:var(--muted);text-align:center;margin-bottom:16px;}
   .stretch-breaths b{color:var(--text);}
 
+  /* ===== Stretch session ===== */
+  .st-progress-head{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--muted);margin-bottom:8px;}
+  .st-progress-head b{color:var(--text);}
+  .st-bar{height:8px;border-radius:999px;background:var(--card2);overflow:hidden;margin-bottom:16px;}
+  .st-bar span{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#34d399,#10b981);transition:width .25s ease;}
+  .st-current{text-align:center;padding:14px 8px 18px;}
+  .st-cur-name{font-size:30px;font-weight:900;color:var(--text);line-height:1.15;}
+  .st-cur-hint{font-size:13px;color:var(--muted);margin-top:6px;min-height:18px;}
+  .add-btn.st-next{background:linear-gradient(135deg,#34d399,#10b981);box-shadow:0 6px 16px rgba(52,211,153,.28);}
+  .st-actions{display:flex;gap:8px;margin:12px 0 4px;}
+  .st-secondary{flex:1;padding:11px 6px;border:none;border-radius:12px;background:var(--card2);color:var(--muted);
+    font-size:13px;font-weight:600;font-family:inherit;}
+  .st-secondary:active{background:#2f3f59;color:var(--text);}
+  .st-secondary:disabled{opacity:.35;}
+  .st-list{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;}
+  .st-list li{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;background:var(--card2);
+    font-size:14px;color:var(--muted);}
+  .st-list li .st-num{width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.07);
+    display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex:0 0 auto;}
+  .st-list li.done{color:var(--text);}
+  .st-list li.done .st-num{background:#10b981;color:#0b1220;}
+  .st-list li.cur{background:rgba(52,211,153,.16);color:var(--text);font-weight:800;box-shadow:inset 0 0 0 1.5px #34d399;}
+  .st-list li.cur .st-num{background:#34d399;color:#0b1220;}
+  .st-done-box{text-align:center;padding:10px 4px 16px;}
+  .st-done-box .big{font-size:42px;}
+  .st-done-box .txt{font-size:20px;font-weight:800;margin-top:4px;}
+  .st-done-box .sub{font-size:13px;color:var(--muted);margin-top:6px;}
+
   /* ===== Cards ===== */
   .card{background:var(--card);border-radius:var(--radius);padding:18px;box-shadow:0 4px 18px rgba(0,0,0,.25);margin-bottom:16px;}
   .card-title{font-size:15px;font-weight:600;margin:0 0 14px;display:flex;align-items:center;gap:8px;}
@@ -447,6 +475,23 @@
       </svg>
     </button>
 
+    <button class="tile tile-ex" data-ex="machines">
+      <span class="tile-name">מתקנים</span>
+      <svg viewBox="0 0 180 170" fill="none" stroke="#0b1220" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="12" y1="160" x2="168" y2="160"/>
+        <line x1="150" y1="160" x2="150" y2="14"/>
+        <line x1="150" y1="14" x2="104" y2="14"/>
+        <circle cx="104" cy="14" r="5"/>
+        <line x1="104" y1="20" x2="104" y2="104"/>
+        <line x1="92" y1="104" x2="116" y2="104"/>
+        <circle cx="62" cy="40" r="12" fill="#0b1220"/>
+        <line x1="62" y1="52" x2="62" y2="104"/>
+        <polyline points="62,60 72,86 100,104"/>
+        <line x1="62" y1="104" x2="52" y2="160"/>
+        <line x1="62" y1="104" x2="74" y2="160"/>
+      </svg>
+    </button>
+
     <button class="tile tile-stats" id="tileStats">
       <div class="mini-bars"><span style="height:35%"></span><span style="height:60%"></span><span style="height:45%"></span><span style="height:100%"></span></div>
       <span class="tile-name">סטטיסטיקה</span>
@@ -507,13 +552,50 @@
         <button class="counter-btn" id="plusBtn">+</button>
       </div>
       <div class="quick-chips" id="quickChips"></div>
-      <div class="stretch-breaths" id="stretchHint" style="display:none;margin-bottom:12px"></div>
       <div class="level-wrap" id="levelWrap" style="display:none">
         <div class="level-label">רמת קושי (1–10)</div>
         <div class="level-chips" id="levelChips"></div>
       </div>
       <button class="add-btn" id="addBtn">✅ הוסף סט</button>
       <div class="today-line" id="todayLine"></div>
+    </div>
+  </main>
+</div>
+
+<!-- ============ STRETCH (step by step) ============ -->
+<div class="screen" id="screen-stretch">
+  <header>
+    <button class="back-btn" data-back>→</button>
+    <div>
+      <h1>🧘 מתיחות</h1>
+      <div class="date" id="stDateLabel"></div>
+    </div>
+  </header>
+  <main>
+    <div class="card" id="stSetupCard">
+      <p class="card-title"><span class="emoji">🌬️</span> <span id="stQuestion">כמה נשימות לכל מתיחה?</span></p>
+      <div class="counter-row" id="stCounterRow">
+        <button class="counter-btn" id="stMinus">−</button>
+        <div class="counter-value" id="stCounterVal"></div>
+        <button class="counter-btn" id="stPlus">+</button>
+      </div>
+      <div class="quick-chips" id="stChips"></div>
+      <div class="stretch-breaths" id="stHint" style="margin-bottom:0"></div>
+    </div>
+
+    <div class="card" id="stFlowCard">
+      <div class="st-progress-head"><span id="stStepLabel"></span><span id="stPtsLabel"></span></div>
+      <div class="st-bar"><span id="stBarFill"></span></div>
+      <div class="st-current" id="stCurrent">
+        <div class="st-cur-name" id="stCurName"></div>
+        <div class="st-cur-hint" id="stCurHint"></div>
+      </div>
+      <button class="add-btn st-next" id="stNext">✅ סיימתי</button>
+      <div class="st-actions">
+        <button class="st-secondary" id="stBack">↩ חזרה שלב אחורה</button>
+        <button class="st-secondary" id="stReset">🔄 התחלה מחדש</button>
+      </div>
+      <ol class="st-list" id="stList"></ol>
     </div>
   </main>
 </div>
@@ -528,7 +610,7 @@
 
     <div class="card">
       <p class="card-title"><span class="emoji">⭐</span> נקודות</p>
-      <div class="points-note">מתח=1 · שניית תליה=0.5 · דקת בטן=8 · ע.ידיים=שניות×(רמה÷2) · קפיצה=1 · אירובי=50+רמה · מתיחות=2×נשימות×חלקים (רק כשמסיימים הכל)</div>
+      <div class="points-note">מתח=1 · שניית תליה=0.5 · דקת בטן=8 · ע.ידיים=שניות×(רמה÷2) · קפיצה=1 · חזרה במתקן=1 · אירובי=50+רמה · מתיחות=2×נשימות×חלקים (רק כשמסיימים הכל)</div>
       <button class="points-today" id="pointsTodayBtn">היום: <b id="pointsToday">0</b> נקודות <span class="pt-hint" id="ptHint">▾ לחץ לפירוט</span></button>
       <div id="pointsBreakdown" style="display:none"></div>
       <div class="mode-row">
@@ -864,6 +946,8 @@
                  chips:[10,15,20,30,45], fmt:fmtSecs, hasLevel:true },
     jumps:     { name:"קפיצות", emoji:"🦘", unit:"קפיצות", step:1, min:0, max:5000, def:50,
                  chips:[20,50,100,150,200], fmt:v=>String(v), hasLevel:false },
+    machines:  { name:"מתקנים", emoji:"🏋️", unit:"חזרות", step:1, min:0, max:1000, def:10,
+                 chips:[8,10,12,15,20], fmt:v=>String(v), hasLevel:false },
     aerobic:   { name:"אירובי", emoji:"🏃", unit:"רמת קושי", step:1, min:1, max:50, def:25,
                  chips:[10,20,30,40,50], fmt:v=>"רמה "+v, hasLevel:false },
     stretch:   { name:"מתיחות", emoji:"🧘", unit:"נשימות", step:1, min:1, max:20, def:2,
@@ -880,6 +964,7 @@
       case "abs":       return s.val * 8;
       case "handstand": return s.val * (s.level || 1) / 2;
       case "jumps":     return s.val;
+      case "machines":  return s.val;
       case "aerobic":   return 50 + s.val;
       case "stretch":   return 2 * s.val * (s.parts || STRETCH_PARTS_COUNT);
     }
@@ -995,7 +1080,8 @@
     spHome: document.getElementById("screen-sp-home"),
     spLog: document.getElementById("screen-sp-log"),
     spStats: document.getElementById("screen-sp-stats"),
-    backup: document.getElementById("screen-backup")
+    backup: document.getElementById("screen-backup"),
+    stretch: document.getElementById("screen-stretch")
   };
   function route(){
     const h = (location.hash || "").replace("#","");
@@ -1008,7 +1094,7 @@
       const k = h.slice("spirit/log/".length);
       if(SP_EXERCISES[k]){ name = "spLog"; spCurrent = k; }
     }
-    else if(h === "stretch"){ name = "log"; currentEx = "stretch"; }
+    else if(h === "stretch" || h === "log/stretch") name = "stretch";
     else if(h.startsWith("log/")){
       const ex = h.slice(4);
       if(EXERCISES[ex]){ name = "log"; currentEx = ex; }
@@ -1023,12 +1109,13 @@
     if(name === "spLog") renderSpLog();
     if(name === "spStats") renderSpStats();
     if(name === "backup") renderBackup();
+    if(name === "stretch"){ stProg = null; renderStretch(); }   // re-read: another tab may have moved on
   }
   window.addEventListener("hashchange", route);
   document.querySelectorAll("[data-ex]").forEach(t =>
     t.addEventListener("click", ()=> location.hash = "log/" + t.getAttribute("data-ex")));
   document.getElementById("tileStats").addEventListener("click", ()=> location.hash = "stats");
-  document.getElementById("tileStretch").addEventListener("click", ()=> location.hash = "log/stretch");
+  document.getElementById("tileStretch").addEventListener("click", ()=> location.hash = "stretch");
   document.querySelectorAll("[data-back]").forEach(b =>
     b.addEventListener("click", ()=> { location.hash = ""; }));
 
@@ -1043,7 +1130,7 @@
   }
 
   /* ---------- HOME ---------- */
-  const RADIAL_ORDER = ["pullups","hang","abs","handstand","jumps"];
+  const RADIAL_ORDER = ["pullups","hang","abs","handstand","jumps","machines"];
 
   function polyPoints(n, scale){
     const pts = [];
@@ -1065,11 +1152,19 @@
 
     const gap = 10;
     const chord = 2 * Math.sin(Math.PI / n);
+    // how far the ring of circles reaches sideways / vertically per unit of radius
+    let mx = 0, my = 0;
+    for(let i=0;i<n;i++){
+      const a = -Math.PI/2 + i*2*Math.PI/n;
+      mx = Math.max(mx, Math.abs(Math.cos(a)));
+      my = Math.max(my, Math.abs(Math.sin(a)));
+    }
+    const fitR = d => Math.min((W/2 - d/2 - 4) / mx, (H/2 - d/2 - 4) / my);
     let D = Math.min(W * 0.30, H * 0.19, 140);
-    let R = Math.min(W/2 - D/2 - 4, H/2 - D/2 - 4);
+    let R = fitR(D);
     for(let k=0; k<8 && chord * R < D + gap; k++){
       D = chord * R - gap;
-      R = Math.min(W/2 - D/2 - 4, H/2 - D/2 - 4);
+      R = fitR(D);
     }
     const cx = W/2, cy = H/2;
 
@@ -1106,7 +1201,9 @@
     aSub.textContent = aToday.length ? "✔ בוצע היום" : "";
 
     const sSub = document.getElementById("stretchSub");
-    sSub.textContent = todaysSets("stretch").length ? "✔ בוצע היום" : "";
+    const stP = stNormalize();
+    sSub.textContent = (stP.n > 0 && stP.n < STRETCH_STAGES.length) ? "▶ שלב " + (stP.n + 1) + " מתוך " + STRETCH_STAGES.length :
+                       todaysSets("stretch").length ? "✔ בוצע היום" : "";
 
     const streakLine = document.getElementById("homeStreakLine");
     const cur = overallStreak();
@@ -1127,18 +1224,9 @@
   const counterVal = document.getElementById("counterVal");
   function cfg(){ return EXERCISES[currentEx]; }
 
-  function renderStretchHint(){
-    const el = document.getElementById("stretchHint");
-    if(currentEx !== "stretch"){ el.style.display = "none"; return; }
-    const n = counters.stretch;
-    el.style.display = "";
-    el.innerHTML = "נשימה ≈ 10 שניות · " + STRETCH_PARTS_COUNT + " חלקי גוף · ניקוד: 2 × " + n + " × " +
-      STRETCH_PARTS_COUNT + " = <b>" + (2 * n * STRETCH_PARTS_COUNT) + "</b> נק׳";
-  }
   function renderCounter(){
     counterVal.textContent = cfg().fmt(counters[currentEx]);
     localStorage.setItem("sportapp_counter_" + currentEx, String(counters[currentEx]));
-    renderStretchHint();
   }
   document.getElementById("minusBtn").addEventListener("click", ()=>{
     counters[currentEx] = Math.max(cfg().min, counters[currentEx] - cfg().step);
@@ -1210,7 +1298,6 @@
     document.getElementById("logDateLabel").textContent = fmtDate(new Date());
     document.getElementById("logQuestion").textContent =
       currentEx === "aerobic" ? "מה רמת הקושי של התרגיל?" :
-      currentEx === "stretch" ? "כמה נשימות לכל מתיחה?" :
       c.unit === "חזרות" ? "כמה חזרות עשית?" :
       c.unit === "קפיצות" ? "כמה קפיצות עשית?" :
       c.unit === "דקות" ? "כמה דקות עשית?" : "כמה שניות החזקת?";
@@ -1219,6 +1306,162 @@
     renderCounter();
     renderTodayLine();
   }
+
+  /* ---------- STRETCH: one body part at a time, points only when all are done ---------- */
+  const STRETCH_STAGES = [
+    { name:"צוואר",                       hint:"הטיית הראש לכל צד" },
+    { name:"יד אחורית",                   hint:"מרפק מעל הראש, כף היד לגב (תלת־ראשי)" },
+    { name:"שכמות",                       hint:"חיבוק עצמי / משיכת יד לרוחב החזה" },
+    { name:"חזה",                         hint:"יד על משקוף או ידיים משולבות מאחור" },
+    { name:"מפרקי כף היד",                hint:"כפות ידיים לרצפה, סיבוב והטיה עדינה" },
+    { name:"ישבן (פיריפורמיס)",           hint:"קרסול על הברך ממול, משיכה לחזה" },
+    { name:"ארבע ראשי",                   hint:"משיכת העקב לכיוון הישבן" },
+    { name:"מפשעות (מכופפי ירך)",         hint:"פסיעה עמוקה קדימה, אגן יורד" },
+    { name:"ירך אחורית (המסטרינג)",       hint:"רגל ישרה קדימה והתכופפות" },
+    { name:"תאומים (שוקיים)",             hint:"דחיפת קיר, העקב נשאר על הרצפה" }
+  ];
+  const ST_KEY = "sportapp_stretch_progress_v1";
+  let stProg = null;   // { n: stages finished, breaths: locked breaths per stretch, startedTs, setId (when all done) }
+
+  function stLoad(){
+    const o = readStored(ST_KEY, {});
+    const n = parseInt(o.n, 10);
+    return {
+      n: n >= 0 && n <= STRETCH_STAGES.length ? n : 0,
+      breaths: parseInt(o.breaths, 10) > 0 ? parseInt(o.breaths, 10) : null,
+      startedTs: o.startedTs || null,
+      setId: o.setId || null
+    };
+  }
+  function stSave(){ writeStored(ST_KEY, stProg); scheduleSnapshot(); }
+  // drops a finished session once it belongs to a past day (or its set was deleted); mid-way sessions are always kept
+  function stNormalize(){
+    if(!stProg) stProg = stLoad();
+    if(stProg.n >= STRETCH_STAGES.length){
+      const s = stProg.setId && sets.find(x => String(x.id) === String(stProg.setId));
+      if(!s || dayKey(s.ts) !== dayKey(Date.now())){
+        stProg = { n:0, breaths:null, startedTs:null, setId:null };
+        stSave();
+      }
+    }
+    return stProg;
+  }
+  function stBreaths(){ return stProg.n > 0 && stProg.breaths ? stProg.breaths : counters.stretch; }
+  function stPoints(){ return 2 * stBreaths() * STRETCH_STAGES.length; }
+
+  function renderStretch(){
+    stNormalize();
+    const total = STRETCH_STAGES.length, n = stProg.n, done = n >= total, started = n > 0;
+    document.getElementById("stDateLabel").textContent = fmtDate(new Date());
+
+    // breaths: chosen before starting, locked once the first stage is done
+    const c = EXERCISES.stretch;
+    document.getElementById("stQuestion").textContent = started ? "נשימות לכל מתיחה" : "כמה נשימות לכל מתיחה?";
+    document.getElementById("stCounterRow").style.display = started ? "none" : "";
+    document.getElementById("stChips").style.display = started ? "none" : "";
+    document.getElementById("stCounterVal").textContent = c.fmt(counters.stretch);
+    const chips = document.getElementById("stChips");
+    if(!started){
+      chips.innerHTML = "";
+      c.chips.forEach(v=>{
+        const b = document.createElement("button");
+        b.className = "chip" + (v === counters.stretch ? " sel" : "");
+        b.textContent = c.fmt(v);
+        b.addEventListener("click", ()=>{ stSetBreaths(v); });
+        chips.appendChild(b);
+      });
+    }
+    document.getElementById("stHint").innerHTML = started
+      ? "נבחרו <b>" + stProg.breaths + "</b> נשימות (≈10 שניות כל אחת) · הנקודות יתווספו בסיום כל השלבים"
+      : "נשימה ≈ 10 שניות · " + total + " שלבים · ניקוד בסיום: 2 × " + counters.stretch + " × " + total +
+        " = <b>" + stPoints() + "</b> נק׳";
+
+    // progress
+    document.getElementById("stStepLabel").innerHTML = done ? "<b>הושלם</b>" : "שלב <b>" + (n + 1) + "</b> מתוך " + total;
+    document.getElementById("stPtsLabel").textContent = done ? "" : "בסיום: +" + stPoints() + " נק׳";
+    document.getElementById("stBarFill").style.width = Math.round(n / total * 100) + "%";
+
+    const cur = document.getElementById("stCurrent");
+    if(done){
+      const pts = stPoints();
+      cur.innerHTML = '<div class="st-done-box"><div class="big">🎉</div><div class="txt">סיימת את כל המתיחות!</div>' +
+        '<div class="sub">+' + pts + ' נקודות נוספו להיום</div></div>';
+    } else {
+      cur.innerHTML = '<div class="st-cur-name"></div><div class="st-cur-hint"></div>';
+      cur.querySelector(".st-cur-name").textContent = STRETCH_STAGES[n].name;
+      cur.querySelector(".st-cur-hint").textContent = STRETCH_STAGES[n].hint;
+    }
+
+    const next = document.getElementById("stNext");
+    next.style.display = done ? "none" : "";
+    next.textContent = n === total - 1 ? "🏁 סיימתי — לסיום וקבלת נקודות" : "✅ סיימתי — לשלב הבא";
+    const back = document.getElementById("stBack");
+    back.disabled = n === 0;
+    back.textContent = done ? "↩ ביטול הסיום (חזרה לשלב האחרון)" : "↩ חזרה שלב אחורה";
+    const reset = document.getElementById("stReset");
+    reset.disabled = n === 0;
+    reset.textContent = done ? "➕ מערכת חדשה" : "🔄 התחלה מחדש";
+
+    const list = document.getElementById("stList");
+    list.innerHTML = "";
+    STRETCH_STAGES.forEach((s, i)=>{
+      const li = document.createElement("li");
+      li.className = i < n ? "done" : (i === n && !done ? "cur" : "");
+      li.innerHTML = '<span class="st-num">' + (i < n ? "✓" : (i + 1)) + '</span><span></span>';
+      li.lastChild.textContent = s.name;
+      list.appendChild(li);
+    });
+  }
+
+  function stSetBreaths(v){
+    counters.stretch = Math.max(EXERCISES.stretch.min, Math.min(EXERCISES.stretch.max, v));
+    localStorage.setItem("sportapp_counter_stretch", String(counters.stretch));
+    renderStretch();
+  }
+  document.getElementById("stMinus").addEventListener("click", ()=> stSetBreaths(counters.stretch - 1));
+  document.getElementById("stPlus").addEventListener("click", ()=> stSetBreaths(counters.stretch + 1));
+
+  document.getElementById("stNext").addEventListener("click", ()=>{
+    stNormalize();
+    const total = STRETCH_STAGES.length;
+    if(stProg.n >= total) return;
+    if(stProg.n === 0){ stProg.breaths = counters.stretch; stProg.startedTs = Date.now(); }
+    stProg.n++;
+    if(stProg.n >= total){
+      const entry = { id: Date.now() + "_" + Math.random().toString(36).slice(2),
+                      exercise: "stretch", val: stProg.breaths, parts: total, ts: Date.now() };
+      sets.push(entry);
+      saveSets();
+      stProg.setId = entry.id;
+      showToast("מתיחות הושלמו! +" + Math.round(setPoints(entry)) + " נק׳ 🧘");
+    }
+    stSave();
+    renderStretch();
+  });
+  document.getElementById("stBack").addEventListener("click", ()=>{
+    stNormalize();
+    if(stProg.n <= 0) return;
+    if(stProg.n >= STRETCH_STAGES.length){
+      // undo the finish: take the points back (a copy is kept first)
+      takeSnapshot("לפני ביטול סיום מתיחות");
+      sets = sets.filter(x => String(x.id) !== String(stProg.setId));
+      saveSets();
+      stProg.setId = null;
+    }
+    stProg.n--;
+    if(stProg.n === 0){ stProg.breaths = null; stProg.startedTs = null; }
+    stSave();
+    renderStretch();
+  });
+  document.getElementById("stReset").addEventListener("click", ()=>{
+    stNormalize();
+    if(stProg.n <= 0) return;
+    const finished = stProg.n >= STRETCH_STAGES.length;
+    if(!finished && !confirm("להתחיל את המתיחות מחדש? ההתקדמות עד כה תימחק.")) return;
+    stProg = { n:0, breaths:null, startedTs:null, setId:null };   // a finished session's points stay
+    stSave();
+    renderStretch();
+  });
 
   /* ---------- STATS: mini table ---------- */
   function exStreak(ex){
@@ -2119,7 +2362,7 @@
 
   // share of sport points that also counts as spiritual points
   const SP_FROM_SPORT = [
-    { key:"sport",   name:"ספורט",  emoji:"💪", pct:0.2, ex:["pullups","hang","abs","handstand","jumps"] },
+    { key:"sport",   name:"ספורט",  emoji:"💪", pct:0.2, ex:["pullups","hang","abs","handstand","jumps","machines"] },
     { key:"aerobic", name:"אירובי", emoji:"🏃", pct:0.4, ex:["aerobic"] },
     { key:"stretch", name:"מתיחות", emoji:"🧘", pct:0.6, ex:["stretch"] }
   ];
@@ -3254,6 +3497,7 @@
   function refreshActive(){
     if(screens.home.classList.contains("active")) renderHome();
     else if(screens.log.classList.contains("active")) renderLog();
+    else if(screens.stretch.classList.contains("active")) renderStretch();
     else if(screens.stats.classList.contains("active")) renderStats();
     else if(screens.spHome.classList.contains("active")) renderSpHome();
     else if(screens.spLog.classList.contains("active")) renderSpLog();
