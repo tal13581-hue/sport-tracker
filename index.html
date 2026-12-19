@@ -333,6 +333,34 @@
   .dn-val{color:var(--muted);font-size:11px;white-space:nowrap;}
   .dn-val b{color:var(--text);font-size:12px;}
 
+  /* ===== Data safety ===== */
+  .save-alert{position:fixed;top:0;left:0;right:0;z-index:80;background:#b91c1c;color:#fff;font-size:13px;
+    font-weight:700;padding:10px 14px;text-align:center;}
+  .save-alert button{background:#fff;color:#b91c1c;border:none;border-radius:8px;font-weight:800;
+    padding:4px 10px;margin-inline-start:8px;font-family:inherit;}
+  .nudge{flex:0 0 auto;margin:0 16px 6px;padding:8px 12px;border-radius:12px;font-size:12px;font-weight:700;
+    text-align:center;background:rgba(251,191,36,.14);border:1px solid rgba(251,191,36,.45);color:#fcd34d;cursor:pointer;}
+  .nudge.warn{background:rgba(248,113,113,.14);border-color:rgba(248,113,113,.5);color:#fca5a5;}
+  .bk-secondary{width:100%;margin-top:10px;padding:13px;border:none;border-radius:14px;font-size:15px;
+    font-weight:700;background:var(--card2);color:var(--text);font-family:inherit;}
+  .bk-secondary:active{background:#2f3f59;}
+  .bk-secondary.danger{background:rgba(248,113,113,.14);color:var(--danger);border:1px solid rgba(248,113,113,.4);}
+  .bk-line{display:flex;align-items:flex-start;gap:8px;font-size:13px;padding:8px 0;
+    border-bottom:1px solid rgba(148,163,184,.12);}
+  .bk-line:last-child{border-bottom:none;}
+  .bk-line .k{color:var(--muted);flex:0 0 auto;min-width:92px;}
+  .bk-line .v{flex:1;font-weight:700;}
+  .bk-ok{color:var(--good);}
+  .bk-bad{color:#fca5a5;}
+  .bk-snap{display:flex;align-items:center;gap:8px;background:var(--card2);border-radius:12px;
+    padding:10px 12px;margin-top:8px;font-size:12px;}
+  .bk-snap .info{flex:1;min-width:0;}
+  .bk-snap .when{font-weight:800;font-size:13px;}
+  .bk-snap .why{color:var(--muted);}
+  .bk-snap button{background:var(--accent2);color:#0b1220;border:none;border-radius:10px;font-weight:800;
+    padding:7px 12px;font-family:inherit;font-size:12px;}
+  .bk-mini{font-weight:400;font-size:12px;opacity:.8;margin-inline-start:6px;}
+
   .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);
     background:var(--good);color:#052e19;font-weight:700;padding:10px 20px;border-radius:999px;
     font-size:14px;opacity:0;transition:opacity .25s ease, transform .25s ease;pointer-events:none;z-index:50;}
@@ -351,6 +379,7 @@
     <div class="home-streak" id="homeStreakLine" style="display:none"></div>
     <button class="mode-switch" id="toSpirit" title="רוחניות">🕊️</button>
   </header>
+  <div class="nudge" id="backupNudge" style="display:none"></div>
 
   <div class="tiles">
 
@@ -575,6 +604,7 @@
     </div>
 
     <button class="edit-btn" id="editBtn">✏️ ערוך נתונים</button>
+    <button class="edit-btn bk-link" data-open-backup>🛡️ גיבוי ושחזור נתונים <span class="bk-mini" data-bk-mini></span></button>
 
   </main>
 </div>
@@ -589,6 +619,7 @@
     <div class="home-streak" id="spTodayBadge" style="display:none"></div>
     <button class="mode-switch" id="toSport" title="חזרה לספורט">💪</button>
   </header>
+  <div class="nudge" id="spBackupNudge" style="display:none"></div>
 
   <div class="sp-tiles" id="spTiles">
 
@@ -766,9 +797,45 @@
     </div>
 
     <button class="edit-btn" id="spEditBtn">✏️ ערוך נתונים</button>
+    <button class="edit-btn bk-link" data-open-backup>🛡️ גיבוי ושחזור נתונים <span class="bk-mini" data-bk-mini></span></button>
 
   </main>
 </div>
+
+<!-- ============ BACKUP ============ -->
+<div class="screen" id="screen-backup">
+  <header>
+    <button class="back-btn" id="backupBack">→</button>
+    <div><h1>🛡️ גיבוי ושחזור</h1></div>
+  </header>
+  <main>
+    <div class="card" id="bkStatus"></div>
+
+    <div class="card">
+      <p class="card-title"><span class="emoji">📤</span> גיבוי לקובץ</p>
+      <div class="points-note">כל הנתונים (ספורט, רוחניות וסיבות ימי מנוחה) בקובץ אחד. שלח אותו ל-Drive, למייל או לוואטסאפ — כך שגם אם הטלפון יתקלקל או הדפדפן יימחק, המידע נשאר אצלך.</div>
+      <button class="add-btn" id="bkShare">📤 גבה ושתף</button>
+      <button class="bk-secondary" id="bkDownload">⬇️ הורד קובץ גיבוי</button>
+    </div>
+
+    <div class="card">
+      <p class="card-title"><span class="emoji">📥</span> שחזור מקובץ</p>
+      <div class="points-note">אפשר למזג את הקובץ לנתונים הקיימים (לא מוחק כלום) או להחליף הכל. לפני כל פעולה נשמר גיבוי אוטומטי.</div>
+      <input type="file" id="bkFile" accept="application/json,.json" style="display:none">
+      <button class="bk-secondary" id="bkPick">בחר קובץ גיבוי…</button>
+      <div id="bkImport" style="display:none"></div>
+    </div>
+
+    <div class="card">
+      <p class="card-title"><span class="emoji">🕘</span> גיבויים אוטומטיים במכשיר</p>
+      <div class="points-note">נוצרים לבד בפתיחה, אחרי שינויים, בעת יציאה מהאפליקציה ולפני כל עריכה או מחיקה. אפשר לחזור לכל אחד מהם.</div>
+      <div id="bkSnaps"></div>
+      <button class="bk-secondary" id="bkNow">💾 גבה עכשיו במכשיר</button>
+    </div>
+  </main>
+</div>
+
+<div class="save-alert" id="saveAlert" style="display:none">⚠️ השמירה נכשלה! הנתונים עדיין פתוחים באפליקציה — <button id="saveAlertBtn">גבה עכשיו</button></div>
 
 <div class="toast" id="toast">נשמר!</div>
 
@@ -819,19 +886,58 @@
     return 0;
   }
 
+  /* ---------- guarded storage: never overwrite what could not be read, never fail silently ---------- */
+  const LAST_EXPORT_KEY = "sportapp_last_export_v1";
+  const dataWarnings = [];          // things the person should know about (unreadable data found, ...)
+  const lastSeen = {};              // storage key -> text last read or written here (to notice another tab's changes)
+  let saveFailed = false;
+  let snapTimer = null, lastSnapSig = null, lastSnapTs = 0, snapUnavailable = false, snapSeq = 0, snapDbPromise = null;
+
+  function readStored(key, fallback){
+    let raw = null;
+    try{ raw = localStorage.getItem(key); }
+    catch(e){ dataWarnings.push("לא ניתן לקרוא את האחסון בדפדפן"); return fallback; }
+    lastSeen[key] = raw;
+    if(raw === null) return fallback;
+    try{
+      const v = JSON.parse(raw);
+      if(v === null || typeof v !== "object" || Array.isArray(v) !== Array.isArray(fallback)) throw new Error("shape");
+      return v;
+    }catch(e){
+      // keep the unreadable text under its own key before anything can overwrite it
+      try{ localStorage.setItem("sportapp_corrupt_" + key + "_" + Date.now(), raw); }catch(_){}
+      dataWarnings.push("נמצא מידע שלא ניתן לקרוא — הטקסט המקורי נשמר בצד");
+      return fallback;
+    }
+  }
+  function writeStored(key, value){
+    const text = JSON.stringify(value);
+    try{
+      localStorage.setItem(key, text);
+      if(localStorage.getItem(key) !== text) throw new Error("verify");
+      lastSeen[key] = text;
+      if(saveFailed){ saveFailed = false; showSaveAlert(false); }
+      return true;
+    }catch(e){
+      saveFailed = true;
+      showSaveAlert(true);
+      return false;
+    }
+  }
+  function showSaveAlert(on){
+    const el = document.getElementById("saveAlert");
+    if(el) el.style.display = on ? "" : "none";
+  }
+
   /* ---------- data ---------- */
   function loadSets(){
-    try{
-      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
-      return raw.map(s => s.val === undefined ? Object.assign({}, s, {val: s.reps || 0}) : s);
-    }catch(e){ return []; }
+    const raw = readStored(STORAGE_KEY, []);
+    return raw.map(s => s && typeof s === "object" && s.val === undefined ? Object.assign({}, s, {val: s.reps || 0}) : s);
   }
-  function saveSets(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(sets)); }
+  function saveSets(){ writeStored(STORAGE_KEY, sets); scheduleSnapshot(); }
 
-  function loadReasons(){
-    try{ return JSON.parse(localStorage.getItem(REASONS_KEY)) || {}; }catch(e){ return {}; }
-  }
-  function saveReasons(){ localStorage.setItem(REASONS_KEY, JSON.stringify(restReasons)); }
+  function loadReasons(){ return readStored(REASONS_KEY, {}); }
+  function saveReasons(){ writeStored(REASONS_KEY, restReasons); scheduleSnapshot(); }
 
   let sets = loadSets();
   let restReasons = loadReasons();
@@ -888,13 +994,15 @@
     stats: document.getElementById("screen-stats"),
     spHome: document.getElementById("screen-sp-home"),
     spLog: document.getElementById("screen-sp-log"),
-    spStats: document.getElementById("screen-sp-stats")
+    spStats: document.getElementById("screen-sp-stats"),
+    backup: document.getElementById("screen-backup")
   };
   function route(){
     const h = (location.hash || "").replace("#","");
     let name = "home";
     if(h === "stats") name = "stats";
     else if(h === "spirit") name = "spHome";
+    else if(h === "backup") name = "backup";
     else if(h === "spirit/stats") name = "spStats";
     else if(h.startsWith("spirit/log/")){
       const k = h.slice("spirit/log/".length);
@@ -914,6 +1022,7 @@
     if(name === "spHome") renderSpHome();
     if(name === "spLog") renderSpLog();
     if(name === "spStats") renderSpStats();
+    if(name === "backup") renderBackup();
   }
   window.addEventListener("hashchange", route);
   document.querySelectorAll("[data-ex]").forEach(t =>
@@ -1010,6 +1119,7 @@
       streakLine.style.display = "none";
     }
 
+    renderNudges();
     requestAnimationFrame(layoutHome);
   }
 
@@ -1813,6 +1923,7 @@
   function editSet(id){
     const s = sets.find(x => String(x.id) === String(id));
     if(!s) return;
+    takeSnapshot("לפני עריכת סט");
     const c = EXERCISES[s.exercise] || EXERCISES.pullups;
     const nv = parseInt(prompt(c.emoji + " " + c.name + " — ערך חדש (" + c.unit + "):", s.val), 10);
     if(!isNaN(nv) && nv >= 1 && nv <= c.max) s.val = nv;
@@ -1904,12 +2015,14 @@
       const trash = row.querySelector(".d-trash");
       if(trash) trash.addEventListener("click", ()=>{
         if(!confirm("למחוק את כל הסטים של יום זה?")) return;
+        takeSnapshot("לפני מחיקת יום");
         sets = sets.filter(s => dayKey(s.ts) !== k);
         saveSets(); renderStats();
       });
       body.querySelectorAll(".del").forEach(btn=>{
         btn.addEventListener("click", ()=>{
           if(!confirm("למחוק את הסט הזה?")) return;
+          takeSnapshot("לפני מחיקת סט");
           sets = sets.filter(s => String(s.id) !== btn.getAttribute("data-id"));
           saveSets(); renderStats();
         });
@@ -1966,6 +2079,7 @@
     renderPointsChart();
     renderHistory();
     renderTodaySummary();
+    refreshBackupMini();
   }
 
   window.addEventListener("resize", ()=>{
@@ -2031,21 +2145,20 @@
   }
 
   function loadSpSets(){
-    let list;
-    try{ list = JSON.parse(localStorage.getItem(SP_KEY)) || []; }catch(e){ return []; }
+    let list = readStored(SP_KEY, []);
     // older events were a plain count with no intensity: keep them as 1 hour at intensity 10
     let changed = false;
     list = list.map(e=>{
-      if(e.exercise === "event" && e.level === undefined){
+      if(e && e.exercise === "event" && e.level === undefined){
         changed = true;
         return Object.assign({}, e, { val: 60, level: 10 });
       }
       return e;
     });
-    if(changed) localStorage.setItem(SP_KEY, JSON.stringify(list));
+    if(changed) writeStored(SP_KEY, list);
     return list;
   }
-  function saveSpSets(){ localStorage.setItem(SP_KEY, JSON.stringify(spSets)); }
+  function saveSpSets(){ writeStored(SP_KEY, spSets); scheduleSnapshot(); }
 
   let spSets = loadSpSets();
   let spCurrent = "meditate";
@@ -2155,6 +2268,7 @@
     } else {
       badge.style.display = "none";
     }
+    renderNudges();
     requestAnimationFrame(layoutSpirit);
   }
 
@@ -2381,6 +2495,7 @@
   function spEditSet(id){
     const s = spSets.find(x => String(x.id) === String(id));
     if(!s) return;
+    takeSnapshot("לפני עריכת רשומה רוחנית");
     const c = SP_EXERCISES[s.exercise];
     const nv = parseInt(prompt(c.emoji + " " + c.name + " — ערך חדש (דקות):", s.val), 10);
     if(!isNaN(nv) && nv >= 1 && nv <= c.max) s.val = nv;
@@ -2452,12 +2567,14 @@
       const trash = row.querySelector(".d-trash");
       if(trash) trash.addEventListener("click", ()=>{
         if(!confirm("למחוק את כל הרשומות של יום זה?")) return;
+        takeSnapshot("לפני מחיקת יום רוחני");
         spSets = spSets.filter(s => dayKey(s.ts) !== k);
         saveSpSets(); renderSpStats();
       });
       body.querySelectorAll(".del").forEach(btn=>{
         btn.addEventListener("click", ()=>{
           if(!confirm("למחוק את הרשומה הזו?")) return;
+          takeSnapshot("לפני מחיקת רשומה רוחנית");
           spSets = spSets.filter(s => String(s.id) !== btn.getAttribute("data-id"));
           saveSpSets(); renderSpStats();
         });
@@ -2698,6 +2815,7 @@
     renderSpExTable();
     renderSpTodaySummary();
     renderSpHistory();
+    refreshBackupMini();
   }
 
   /* ----- spirit navigation ----- */
@@ -2713,6 +2831,453 @@
     if(screens.spStats.classList.contains("active")){ renderSpChart(); renderSpDonut(); renderSpWeekday(); }
     if(screens.spHome.classList.contains("active")) layoutSpirit();
   });
+
+  /* ==========================================================
+     DATA SAFETY — copies on this device, file backup, restore
+     ========================================================== */
+  const SNAP_STORE = "snaps";
+  const DATA_KEY_LIST = [STORAGE_KEY, SP_KEY, REASONS_KEY];
+  let backupFrom = "stats";
+  let storagePersisted = null;
+  let pendingImport = null;
+
+  function pad2(n){ return String(n).padStart(2, "0"); }
+  function fmtStamp(ts){
+    const d = new Date(ts);
+    return d.getDate() + "." + (d.getMonth()+1) + "." + String(d.getFullYear()).slice(2) + " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+  }
+  function fmtAgo(ts){
+    if(!ts) return "מעולם";
+    const m = Math.floor((Date.now() - ts) / 60000);
+    if(m < 1) return "ממש עכשיו";
+    if(m < 60) return "לפני " + m + " דק׳";
+    const h = Math.floor(m / 60);
+    if(h < 24) return "לפני " + h + " שע׳";
+    const d = Math.floor(h / 24);
+    return d === 1 ? "אתמול" : "לפני " + d + " ימים";
+  }
+
+  /* ----- copies kept inside this device (IndexedDB) ----- */
+  function snapDb(){
+    if(!snapDbPromise){
+      const openAt = (version)=> new Promise((res, rej)=>{
+        // version 1 first; a later bump (above) must not be undone, so reuse whatever version exists
+        const rq = version ? indexedDB.open("sportapp_backups", version) : indexedDB.open("sportapp_backups");
+        rq.onupgradeneeded = ()=>{
+          if(!rq.result.objectStoreNames.contains(SNAP_STORE)) rq.result.createObjectStore(SNAP_STORE, { keyPath: "id" });
+        };
+        rq.onsuccess = ()=> res(rq.result);
+        rq.onerror = ()=> rej(rq.error);
+        rq.onblocked = ()=> rej(new Error("blocked"));
+      });
+      snapDbPromise = new Promise((res, rej)=>{
+        if(!window.indexedDB){ rej(new Error("no indexedDB")); return; }
+        openAt(0).then(db=>{
+          // a database that exists without the store (never happens normally) is upgraded in place, nothing is deleted
+          if(db.objectStoreNames.contains(SNAP_STORE)) return db;
+          const next = db.version + 1;
+          db.close();
+          return openAt(next);
+        }).then(res, rej);
+      });
+      snapDbPromise.catch(()=>{ snapDbPromise = null; });
+    }
+    return snapDbPromise;
+  }
+  function snapAll(){
+    return snapDb().then(db => new Promise((res, rej)=>{
+      const rq = db.transaction(SNAP_STORE, "readonly").objectStore(SNAP_STORE).getAll();
+      rq.onsuccess = ()=> res(rq.result);
+      rq.onerror = ()=> rej(rq.error);
+    }));
+  }
+  function snapPut(s){
+    return snapDb().then(db => new Promise((res, rej)=>{
+      const tx = db.transaction(SNAP_STORE, "readwrite");
+      tx.objectStore(SNAP_STORE).put(s);
+      tx.oncomplete = ()=> res();
+      tx.onerror = tx.onabort = ()=> rej(tx.error);
+    }));
+  }
+  function snapDel(ids){
+    if(!ids.length) return Promise.resolve();
+    return snapDb().then(db => new Promise((res, rej)=>{
+      const tx = db.transaction(SNAP_STORE, "readwrite");
+      const st = tx.objectStore(SNAP_STORE);
+      ids.forEach(id => st.delete(id));
+      tx.oncomplete = ()=> res();
+      tx.onerror = tx.onabort = ()=> rej(tx.error);
+    }));
+  }
+  function captureData(){
+    const prefs = {};
+    try{
+      for(let i = 0; i < localStorage.length; i++){
+        const k = localStorage.key(i);
+        if(k && k.indexOf("sportapp_") === 0 && DATA_KEY_LIST.indexOf(k) < 0 &&
+           k.indexOf("sportapp_corrupt_") !== 0 && k !== LAST_EXPORT_KEY) prefs[k] = localStorage.getItem(k);
+      }
+    }catch(e){}
+    return {
+      sets: JSON.parse(JSON.stringify(sets)),
+      spirit: JSON.parse(JSON.stringify(spSets)),
+      reasons: Object.assign({}, restReasons),
+      prefs
+    };
+  }
+  function sigOf(data){
+    const s = JSON.stringify([data.sets, data.spirit, data.reasons]);
+    let h = 5381;
+    for(let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+    return s.length + ":" + h;
+  }
+
+  // keep: everything from the last 3 days (max 60), then the newest per day up to a month,
+  // per week up to 6 months, per month after that
+  function pruneSnapshots(){
+    return snapAll().then(all=>{
+      all.sort((a, b)=> b.ts - a.ts);
+      const now = Date.now(), seen = new Set(), recent = { n: 0 };
+      const del = [];
+      all.forEach(s=>{
+        const age = (now - s.ts) / DAY_MS;
+        let bucket;
+        if(age <= 3){ bucket = "id" + s.id; recent.n++; if(recent.n > 60){ del.push(s.id); return; } }
+        else if(age <= 30) bucket = "d" + dayKey(s.ts);
+        else if(age <= 180) bucket = "w" + dayKey(weekStartOf(s.ts).getTime());
+        else { const d = new Date(s.ts); bucket = "m" + d.getFullYear() + "-" + d.getMonth(); }
+        if(seen.has(bucket)) del.push(s.id); else seen.add(bucket);
+      });
+      return snapDel(del);
+    });
+  }
+
+  function takeSnapshot(reason, opts){
+    opts = opts || {};
+    // automatic copies are skipped while stored data was unreadable: that state must not crowd out the good copies
+    if(opts.auto && dataWarnings.length) return Promise.resolve(null);
+    const data = captureData();
+    const empty = data.sets.length + data.spirit.length + Object.keys(data.reasons).length === 0;
+    if(empty && !opts.force) return Promise.resolve(null);
+    const sig = sigOf(data);
+    if(!opts.force && sig === lastSnapSig) return Promise.resolve(null);
+    const ts = Date.now();
+    const snap = {
+      id: ts * 1000 + (snapSeq++ % 1000), ts, reason, sig,
+      counts: { sets: data.sets.length, spirit: data.spirit.length, reasons: Object.keys(data.reasons).length },
+      data
+    };
+    lastSnapSig = sig; lastSnapTs = ts;
+    return snapPut(snap).then(()=> pruneSnapshots()).then(()=> snap).catch(()=>{ snapUnavailable = true; return null; });
+  }
+  function scheduleSnapshot(){
+    clearTimeout(snapTimer);
+    snapTimer = setTimeout(()=>{ if(Date.now() - lastSnapTs > 20 * 60000) takeSnapshot("אוטומטי אחרי שינוי", { auto: true }); }, 90000);
+  }
+  function initSnapshots(){
+    return snapAll().then(all=>{
+      all.sort((a, b)=> b.ts - a.ts);
+      if(all[0]){ lastSnapSig = all[0].sig; lastSnapTs = all[0].ts; }
+      return takeSnapshot("אוטומטי בפתיחה", { auto: true });
+    }).then(()=>{
+      if(screens.backup.classList.contains("active")) renderBackup();
+    }).catch(()=>{ snapUnavailable = true; });
+  }
+  document.addEventListener("visibilitychange", ()=>{
+    if(document.visibilityState === "hidden" && Date.now() - lastSnapTs > 10 * 60000) takeSnapshot("בעת יציאה מהאפליקציה", { auto: true });
+  });
+
+  /* ----- integrity check (reports only, never changes anything) ----- */
+  function auditData(){
+    const issues = [];
+    let first = null, last = null;
+    const scan = (list, exMap, label)=>{
+      const ids = new Set();
+      let bad = 0, dup = 0, unknown = 0, future = 0;
+      list.forEach(s=>{
+        if(!s || typeof s !== "object"){ bad++; return; }
+        if(!isFinite(s.val) || !isFinite(s.ts) || s.id === undefined) bad++;
+        if(!exMap[s.exercise]) unknown++;
+        const id = String(s.id);
+        if(ids.has(id)) dup++; else ids.add(id);
+        if(isFinite(s.ts)){
+          if(s.ts > Date.now() + 2 * DAY_MS) future++;
+          if(first === null || s.ts < first) first = s.ts;
+          if(last === null || s.ts > last) last = s.ts;
+        }
+      });
+      if(bad) issues.push(label + ": " + bad + " רשומות פגומות");
+      if(dup) issues.push(label + ": " + dup + " רשומות כפולות");
+      if(unknown) issues.push(label + ": " + unknown + " רשומות עם תרגיל לא מוכר");
+      if(future) issues.push(label + ": " + future + " רשומות עם תאריך עתידי");
+    };
+    scan(sets, EXERCISES, "ספורט");
+    scan(spSets, SP_EXERCISES, "רוחניות");
+    return { issues, first, last };
+  }
+
+  /* ----- file backup ----- */
+  function buildBackup(){
+    const d = captureData();
+    return {
+      app: "sportapp", kind: "backup", version: 1, exportedAt: new Date().toISOString(),
+      counts: { sets: d.sets.length, spirit: d.spirit.length, reasons: Object.keys(d.reasons).length },
+      data: d
+    };
+  }
+  function backupFileName(){
+    const n = new Date();
+    return "sport-backup-" + n.getFullYear() + "-" + pad2(n.getMonth()+1) + "-" + pad2(n.getDate()) + ".json";
+  }
+  function markExported(){
+    try{ localStorage.setItem(LAST_EXPORT_KEY, String(Date.now())); }catch(e){}
+    renderNudges(); refreshBackupMini();
+    if(screens.backup.classList.contains("active")) renderBackup();
+  }
+  function downloadBackup(){
+    const text = JSON.stringify(buildBackup(), null, 1);
+    const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+    const a = document.createElement("a");
+    a.href = url; a.download = backupFileName();
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=> URL.revokeObjectURL(url), 5000);
+    markExported();
+    showToast("קובץ הגיבוי ירד למכשיר 💾");
+  }
+  function shareBackup(){
+    const text = JSON.stringify(buildBackup(), null, 1);
+    const file = new File([text], backupFileName(), { type: "application/json" });
+    if(navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share){
+      navigator.share({ files: [file], title: "גיבוי מעקב ספורט" })
+        .then(()=>{ markExported(); showToast("הגיבוי נשלח ✔"); })
+        .catch(err=>{ if(!err || err.name !== "AbortError") downloadBackup(); });
+    } else {
+      downloadBackup();
+    }
+  }
+
+  /* ----- restore ----- */
+  function parseBackup(text){
+    let obj;
+    try{ obj = JSON.parse(text); }catch(e){ return { error: "הקובץ פגום ואי אפשר לקרוא אותו" }; }
+    const d = obj && obj.data;
+    if(!obj || obj.app !== "sportapp" || !d || !Array.isArray(d.sets) || !Array.isArray(d.spirit) ||
+       !d.reasons || typeof d.reasons !== "object") return { error: "זה לא קובץ גיבוי של האפליקציה" };
+    const ok = (s, ex) => s && typeof s === "object" && s.id !== undefined && ex[s.exercise] && isFinite(s.val) && isFinite(s.ts);
+    const goodSets = d.sets.filter(s => ok(s, EXERCISES));
+    const goodSp = d.spirit.filter(s => ok(s, SP_EXERCISES));
+    return {
+      sets: goodSets, spirit: goodSp, reasons: d.reasons, prefs: d.prefs || {},
+      skipped: (d.sets.length - goodSets.length) + (d.spirit.length - goodSp.length),
+      exportedAt: obj.exportedAt
+    };
+  }
+  function applyMerge(p){
+    const have = new Set(sets.map(s => String(s.id)));
+    const haveSp = new Set(spSets.map(s => String(s.id)));
+    let a = 0, b = 0, c = 0;
+    p.sets.forEach(s=>{ if(!have.has(String(s.id))){ sets.push(s); have.add(String(s.id)); a++; } });
+    p.spirit.forEach(s=>{ if(!haveSp.has(String(s.id))){ spSets.push(s); haveSp.add(String(s.id)); b++; } });
+    Object.keys(p.reasons).forEach(k=>{ if(typeof p.reasons[k] === "string" && !restReasons[k]){ restReasons[k] = p.reasons[k]; c++; } });
+    writeStored(STORAGE_KEY, sets); writeStored(SP_KEY, spSets); writeStored(REASONS_KEY, restReasons);
+    return { a, b, c };
+  }
+  function applyReplace(data){
+    sets = data.sets.slice(); spSets = data.spirit.slice(); restReasons = Object.assign({}, data.reasons);
+    writeStored(STORAGE_KEY, sets); writeStored(SP_KEY, spSets); writeStored(REASONS_KEY, restReasons);
+    Object.keys(data.prefs || {}).forEach(k=>{
+      if(k.indexOf("sportapp_") === 0 && DATA_KEY_LIST.indexOf(k) < 0 && k.indexOf("sportapp_corrupt_") !== 0 && k !== LAST_EXPORT_KEY){
+        try{ localStorage.setItem(k, String(data.prefs[k])); }catch(e){}
+      }
+    });
+    setTimeout(()=> location.reload(), 500);
+  }
+  document.getElementById("bkPick").addEventListener("click", ()=> document.getElementById("bkFile").click());
+  document.getElementById("bkFile").addEventListener("change", e=>{
+    const f = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if(!f) return;
+    const rd = new FileReader();
+    rd.onload = ()=>{
+      const box = document.getElementById("bkImport");
+      const p = parseBackup(String(rd.result));
+      box.style.display = "";
+      if(p.error){ pendingImport = null; box.innerHTML = '<div class="bk-line"><span class="bk-bad">' + p.error + '</span></div>'; return; }
+      pendingImport = p;
+      const have = new Set(sets.map(s => String(s.id))), haveSp = new Set(spSets.map(s => String(s.id)));
+      const newSets = p.sets.filter(s => !have.has(String(s.id))).length;
+      const newSp = p.spirit.filter(s => !haveSp.has(String(s.id))).length;
+      box.innerHTML =
+        '<div class="bk-line"><span class="k">בקובץ</span><span class="v">' + p.sets.length + ' סטי ספורט · ' + p.spirit.length +
+          ' רשומות רוחניות · ' + Object.keys(p.reasons).length + ' סיבות</span></div>' +
+        '<div class="bk-line"><span class="k">חדש לך</span><span class="v">' + newSets + ' סטי ספורט · ' + newSp + ' רשומות רוחניות</span></div>' +
+        (p.skipped ? '<div class="bk-line"><span class="bk-bad">' + p.skipped + ' רשומות פגומות בקובץ לא ייכנסו</span></div>' : '') +
+        '<button class="bk-secondary" id="bkMerge">➕ מזג לנתונים הקיימים (מומלץ — לא מוחק כלום)</button>' +
+        '<button class="bk-secondary danger" id="bkReplace">♻️ החלף את כל הנתונים בקובץ</button>';
+      document.getElementById("bkMerge").addEventListener("click", ()=>{
+        if(!pendingImport) return;
+        takeSnapshot("לפני מיזוג מקובץ");
+        const r = applyMerge(pendingImport);
+        takeSnapshot("אחרי מיזוג מקובץ");
+        pendingImport = null; box.style.display = "none";
+        showToast("מוזגו " + r.a + " סטי ספורט ו-" + r.b + " רשומות רוחניות");
+        refreshActive();
+      });
+      document.getElementById("bkReplace").addEventListener("click", ()=>{
+        if(!pendingImport) return;
+        if(!confirm("כל הנתונים הנוכחיים יוחלפו בתוכן הקובץ.\nלפני כן נשמר גיבוי אוטומטי במכשיר שאפשר לשחזר ממנו. להמשיך?")) return;
+        takeSnapshot("לפני החלפה מקובץ");
+        const data = { sets: pendingImport.sets, spirit: pendingImport.spirit, reasons: pendingImport.reasons, prefs: pendingImport.prefs };
+        pendingImport = null;
+        applyReplace(data);
+      });
+    };
+    rd.readAsText(f);
+  });
+  function restoreSnapshot(snap){
+    if(!confirm("לשחזר את המצב מ-" + fmtStamp(snap.ts) + "?\nהנתונים הנוכחיים יוחלפו (נשמר קודם גיבוי של המצב הנוכחי).")) return;
+    takeSnapshot("לפני שחזור מגיבוי");
+    applyReplace(snap.data);
+  }
+
+  /* ----- status, reminders, screen ----- */
+  function lastExportTs(){
+    try{ return parseInt(localStorage.getItem(LAST_EXPORT_KEY), 10) || 0; }catch(e){ return 0; }
+  }
+  function backupNudge(){
+    if(dataWarnings.length) return { text: "⚠️ נמצא מידע שלא ניתן לקרוא — נשמר עותק. לחץ לפרטים", warn: true };
+    if(sets.length + spSets.length === 0) return null;
+    const last = lastExportTs();
+    if(!last){
+      const a = auditData();
+      if(a.first !== null && Date.now() - a.first > 3 * DAY_MS) return { text: "🛡️ הנתונים עוד לא גובו לקובץ — לחץ לגיבוי" };
+      return null;
+    }
+    const days = Math.floor((Date.now() - last) / DAY_MS);
+    if(days >= 7) return { text: "🛡️ לא גובה לקובץ " + days + " ימים — לחץ לגיבוי" };
+    return null;
+  }
+  function renderNudges(){
+    ["backupNudge", "spBackupNudge"].forEach(id=>{
+      const el = document.getElementById(id);
+      if(!el) return;
+      const n = backupNudge();
+      if(!n){ el.style.display = "none"; return; }
+      el.style.display = "";
+      el.textContent = n.text;
+      el.classList.toggle("warn", !!n.warn);
+    });
+  }
+  function refreshBackupMini(){
+    const last = lastExportTs();
+    document.querySelectorAll("[data-bk-mini]").forEach(el=>{
+      el.textContent = last ? "· גיבוי אחרון " + fmtAgo(last) : "· עוד לא גובה לקובץ";
+    });
+  }
+  function openBackup(){
+    backupFrom = (location.hash || "").replace("#", "");
+    location.hash = "backup";
+  }
+  document.querySelectorAll("[data-open-backup]").forEach(b => b.addEventListener("click", openBackup));
+  ["backupNudge", "spBackupNudge"].forEach(id => document.getElementById(id).addEventListener("click", openBackup));
+  document.getElementById("saveAlertBtn").addEventListener("click", ()=>{ downloadBackup(); });
+  document.getElementById("backupBack").addEventListener("click", ()=>{ location.hash = backupFrom; });
+  document.getElementById("bkShare").addEventListener("click", shareBackup);
+  document.getElementById("bkDownload").addEventListener("click", downloadBackup);
+  document.getElementById("bkNow").addEventListener("click", ()=>{
+    takeSnapshot("ידני", { force: true }).then(s=>{
+      showToast(s ? "נוצר גיבוי במכשיר ✔" : "הגיבוי במכשיר לא זמין בדפדפן הזה");
+      renderBackup();
+    });
+  });
+
+  function renderBackup(){
+    const a = auditData();
+    const last = lastExportTs();
+    const rows = [];
+    rows.push(['📊 נתונים', sets.length + ' סטי ספורט · ' + spSets.length + ' רשומות רוחניות · ' + Object.keys(restReasons).length + ' סיבות ימי מנוחה']);
+    if(a.first !== null) rows.push(['🗓️ טווח', fmtStamp(a.first).split(" ")[0] + ' – ' + fmtStamp(a.last).split(" ")[0]]);
+    rows.push(['🔍 תקינות', a.issues.length ? '<span class="bk-bad">' + a.issues.join('<br>') + '</span>' : '<span class="bk-ok">✔ הכל תקין</span>']);
+    if(dataWarnings.length) rows.push(['⚠️ אזהרה', '<span class="bk-bad">' + dataWarnings.join('<br>') + '</span>']);
+    rows.push(['📤 גיבוי לקובץ', last ? fmtAgo(last) + ' (' + fmtStamp(last) + ')' : '<span class="bk-bad">עוד לא בוצע — מומלץ לגבות עכשיו</span>']);
+    rows.push(['💾 במכשיר', '<span id="bkSnapStatus">בודק…</span>']);
+    rows.push(['🔒 אחסון', '<span id="bkPersist">בודק…</span>']);
+    document.getElementById("bkStatus").innerHTML =
+      '<p class="card-title"><span class="emoji">🛡️</span> מצב ההגנה על הנתונים</p>' +
+      rows.map(r => '<div class="bk-line"><span class="k">' + r[0] + '</span><span class="v">' + r[1] + '</span></div>').join("");
+
+    if(navigator.storage && navigator.storage.estimate){
+      navigator.storage.estimate().then(est=>{
+        const el = document.getElementById("bkPersist");
+        if(!el) return;
+        const mb = est && est.usage ? (est.usage / 1048576).toFixed(2) + ' MB בשימוש' : '';
+        el.innerHTML = (storagePersisted === true ? '<span class="bk-ok">🔒 מוגן מפני מחיקה אוטומטית</span>' :
+                        storagePersisted === false ? 'לא מובטח (הדפדפן עשוי למחוק במחסור במקום)' : 'לא ידוע') + (mb ? ' · ' + mb : '');
+      }).catch(()=>{});
+    } else {
+      const el = document.getElementById("bkPersist");
+      if(el) el.textContent = storagePersisted === true ? "🔒 מוגן" : "לא ידוע";
+    }
+
+    snapAll().then(all=>{
+      all.sort((x, y)=> y.ts - x.ts);
+      const st = document.getElementById("bkSnapStatus");
+      if(st) st.textContent = all.length ? all.length + ' גיבויים · אחרון ' + fmtAgo(all[0].ts) : 'עדיין אין';
+      const box = document.getElementById("bkSnaps");
+      box.innerHTML = "";
+      if(!all.length){ box.innerHTML = '<div class="empty">עדיין אין גיבויים אוטומטיים — יווצרו אחרי שיהיו נתונים</div>'; return; }
+      all.slice(0, 20).forEach(s=>{
+        const row = document.createElement("div");
+        row.className = "bk-snap";
+        row.innerHTML = '<div class="info"><div class="when">' + fmtStamp(s.ts) + '</div><div class="why">' + s.reason + ' · ' +
+          s.counts.sets + ' ספורט · ' + s.counts.spirit + ' רוחניות</div></div>';
+        const btn = document.createElement("button");
+        btn.textContent = "שחזר";
+        btn.addEventListener("click", ()=> restoreSnapshot(s));
+        row.appendChild(btn);
+        box.appendChild(row);
+      });
+    }).catch(()=>{
+      const st = document.getElementById("bkSnapStatus");
+      if(st) st.innerHTML = '<span class="bk-bad">לא זמין בדפדפן הזה</span>';
+      document.getElementById("bkSnaps").innerHTML = '<div class="empty">גיבוי במכשיר לא נתמך כאן — השתמש בגיבוי לקובץ</div>';
+    });
+    renderNudges();
+  }
+
+  // another tab / a resumed app may have changed the stored data: reload it instead of overwriting it later
+  function externalChange(){
+    try{
+      return DATA_KEY_LIST.some(k => localStorage.getItem(k) !== (lastSeen[k] === undefined ? null : lastSeen[k]));
+    }catch(e){ return false; }
+  }
+  function refreshActive(){
+    if(screens.home.classList.contains("active")) renderHome();
+    else if(screens.log.classList.contains("active")) renderLog();
+    else if(screens.stats.classList.contains("active")) renderStats();
+    else if(screens.spHome.classList.contains("active")) renderSpHome();
+    else if(screens.spLog.classList.contains("active")) renderSpLog();
+    else if(screens.spStats.classList.contains("active")) renderSpStats();
+    else if(screens.backup.classList.contains("active")) renderBackup();
+  }
+  function syncFromStorage(){
+    if(!externalChange()) return;
+    sets = loadSets(); spSets = loadSpSets(); restReasons = loadReasons();
+    refreshActive();
+  }
+  window.addEventListener("storage", e=>{ if(!e.key || DATA_KEY_LIST.indexOf(e.key) >= 0) syncFromStorage(); });
+  document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState === "visible") syncFromStorage(); });
+  window.addEventListener("focus", syncFromStorage);
+
+  // ask the browser not to evict this site's data when the phone runs low on space
+  if(navigator.storage && navigator.storage.persisted){
+    navigator.storage.persisted().then(p=>{
+      storagePersisted = p;
+      if(!p && navigator.storage.persist) return navigator.storage.persist().then(g=>{ storagePersisted = g; });
+    }).catch(()=>{});
+  }
+  initSnapshots();
+  window.addEventListener("beforeunload", ()=>{ if(saveFailed) takeSnapshot("שמירה נכשלה", { force: true }); });
 
   /* ---------- init ---------- */
   // the app always opens on sport, even if the last visit ended on a spirit page
